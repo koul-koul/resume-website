@@ -118,7 +118,8 @@
 .floating-nav__links {
   display: flex;
   align-items: center;
-  gap: 0.12rem;
+  gap: 0.14rem;
+  padding: 2px 4px;
   overflow-x: auto;
   scrollbar-width: none;
 }
