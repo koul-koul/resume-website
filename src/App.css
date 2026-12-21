@@ -139,7 +139,7 @@
   transition: color 0.18s ease;
 }
 
-.floating-nav__link span {
+.floating-nav__link > span:not(.floating-nav__pill) {
   position: relative;
   z-index: 1;
 }

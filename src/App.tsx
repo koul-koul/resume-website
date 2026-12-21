@@ -487,7 +487,17 @@ export default function App() {
 
         <footer className="resume-footer">
           <span>© 2026 {RESUME_PROFILE.fullName}</span>
-          <span>Built with React, TypeScript &amp; Framer Motion</span>
+          <span>
+            Built with React, TypeScript &amp; Framer Motion ·{' '}
+            <a
+              href="https://github.com/koul-koul/resume-website"
+              target="_blank"
+              rel="noreferrer"
+              style={{ color: 'var(--cyan)', textDecoration: 'underline' }}
+            >
+              View Resume Source Code
+            </a>
+          </span>
         </footer>
       </div>
     </MotionConfig>

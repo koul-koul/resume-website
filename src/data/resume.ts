@@ -52,7 +52,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     description:
       'End-to-end threat detection platform that collects device logs, flags threats using rules, trie pattern matching, and Isolation Forest anomaly detection, correlates incidents into attack graphs, and visualizes alerts in a React dashboard.',
     repoUrl: 'https://github.com/koul-koul/NEXORA',
-    visibility: 'PRIVATE',
+    visibility: 'PUBLIC',
     language: 'Python',
     year: '2026',
     accent: '#22d3ee',
