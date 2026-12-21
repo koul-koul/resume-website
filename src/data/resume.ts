@@ -84,6 +84,25 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     ],
     stack: ['TypeScript', 'React', 'Vite', 'Framer Motion', 'GitHub Actions', 'GitHub Pages'],
   },
+  {
+    id: 'stream-clipper',
+    title: 'Stream Clipper',
+    tagline: 'Chat-Spike Detector & Vertical Reel Pipeline',
+    description:
+      'Automated Python + FFmpeg video clipping pipeline that downloads permitted YouTube or Twitch VODs and live chat replays via yt-dlp, detects chat-velocity hype spikes (with audio-energy fallback), renders 1080×1920 9:16 Reels, and queues approved clips for Instagram Graph API publishing.',
+    repoUrl: 'https://github.com/koul-koul/stream-clipper',
+    visibility: 'PUBLIC',
+    language: 'Python',
+    year: '2026',
+    accent: '#8b5cf6',
+    highlights: [
+      'Sliding-window chat-velocity spike detection with cooldown merging',
+      'FFmpeg 9:16 blurred-fill & center-crop Reel rendering (-10s/+10s)',
+      'YouTube live chat replay parser + audio loudness fallback detector',
+      'Dry-run-first official Instagram Graph API publishing pipeline',
+    ],
+    stack: ['Python', 'FFmpeg', 'yt-dlp', 'Instagram Graph API', 'JSON / CSV'],
+  },
 ];
 
 export const SKILL_GROUPS: SkillGroup[] = [
