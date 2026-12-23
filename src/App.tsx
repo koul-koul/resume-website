@@ -300,6 +300,18 @@ export default function App() {
         <main id="top" className="resume-main">
           {/* HERO */}
           <section id="about" className="hero">
+            {theme === 'christmas' && (
+              <motion.img
+                key="santa-hero-bg"
+                src="./images/santa.jpg"
+                alt=""
+                aria-hidden="true"
+                className="hero-santa-bg"
+                initial={{ opacity: 0, scale: 1.04, x: 24 }}
+                animate={{ opacity: 0.62, scale: 1, x: 0 }}
+                transition={{ duration: 0.9, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              />
+            )}
             <div className={`hero-grid ${RESUME_PROFILE.photoUrl ? 'hero-grid--with-photo' : ''}`}>
               <div className="hero-content">
                 <motion.div
@@ -312,32 +324,14 @@ export default function App() {
                   <span>{RESUME_PROFILE.availability}</span>
                 </motion.div>
 
-                <div className="hero-name-row">
-                  <motion.h1
-                    className="hero-name"
-                    initial={{ opacity: 0, y: 22 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    {RESUME_PROFILE.fullName}
-                  </motion.h1>
-                  {theme === 'christmas' && (
-                    <motion.img
-                      key="santa-hero"
-                      src="./images/santa.jpg"
-                      alt="Santa Claus waving"
-                      className="hero-santa"
-                      initial={{ opacity: 0, scale: 0.6, rotate: -14, y: 12 }}
-                      animate={{ opacity: 1, scale: 1, rotate: [0, 4, -2, 0], y: [0, -6, 0] }}
-                      transition={{
-                        opacity: { duration: 0.45, delay: 0.72 },
-                        scale: { duration: 0.55, delay: 0.72, ease: [0.22, 1, 0.36, 1] },
-                        rotate: { duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: 1.2 },
-                        y: { duration: 3.8, repeat: Infinity, ease: 'easeInOut', delay: 1.2 },
-                      }}
-                    />
-                  )}
-                </div>
+                <motion.h1
+                  className="hero-name"
+                  initial={{ opacity: 0, y: 22 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {RESUME_PROFILE.fullName}
+                </motion.h1>
 
                 <motion.p
                   className="hero-headline"
@@ -467,14 +461,64 @@ export default function App() {
               <p>Direct links to the repositories behind my featured engineering work.</p>
             </motion.div>
 
+            {theme === 'christmas' && (
+              <motion.div
+                key="gift-drop-source"
+                className="santa-gift-box"
+                aria-hidden="true"
+                initial={{ opacity: 0, scale: 0.7, rotate: -18, y: -24 }}
+                whileInView={{ opacity: 1, scale: 1, rotate: -8, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <svg width="86" height="82" viewBox="0 0 86 82" fill="none">
+                  {/* Tilted open lid */}
+                  <motion.g
+                    initial={{ rotate: 0, y: 8 }}
+                    whileInView={{ rotate: -26, y: -8 }}
+                    viewport={{ once: true, amount: 0.25 }}
+                    transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ originX: '18px', originY: '34px' }}
+                  >
+                    <rect x="8" y="20" width="70" height="16" rx="4" fill="#c93444" stroke="#e5c158" strokeWidth="2" />
+                    <rect x="37" y="20" width="12" height="16" fill="#e5c158" />
+                    <circle cx="34" cy="14" r="6" stroke="#e5c158" strokeWidth="3.5" />
+                    <circle cx="52" cy="14" r="6" stroke="#e5c158" strokeWidth="3.5" />
+                  </motion.g>
+                  {/* Gift box body */}
+                  <rect x="14" y="36" width="58" height="38" rx="6" fill="#9e2432" stroke="#e5c158" strokeWidth="2" />
+                  <rect x="37" y="36" width="12" height="38" fill="#e5c158" />
+                  <rect x="14" y="51" width="58" height="8" fill="#e5c158" opacity="0.88" />
+                </svg>
+                <span className="santa-gift-box__note">freshly unwrapped</span>
+              </motion.div>
+            )}
+
             <div className="projects-grid">
               {FEATURED_PROJECTS.map((project, idx) => (
                 <motion.div
-                  key={project.id}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  key={`${project.id}-${theme}`}
+                  initial={
+                    theme === 'christmas'
+                      ? { opacity: 0, y: -85, scale: 0.55, rotate: idx % 2 === 0 ? -9 : 9 }
+                      : { opacity: 0, y: 24 }
+                  }
+                  whileInView={
+                    theme === 'christmas'
+                      ? { opacity: 1, y: 0, scale: 1, rotate: 0 }
+                      : { opacity: 1, y: 0 }
+                  }
                   viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.55, delay: idx * 0.12 }}
+                  transition={
+                    theme === 'christmas'
+                      ? {
+                          type: 'spring',
+                          stiffness: 185,
+                          damping: 16,
+                          delay: 0.25 + idx * 0.14,
+                        }
+                      : { duration: 0.55, delay: idx * 0.12 }
+                  }
                 >
                   <SpotlightCard accent={project.accent} className="project-card">
                     <div className="project-card__top">

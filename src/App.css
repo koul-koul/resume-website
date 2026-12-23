@@ -364,10 +364,40 @@
 
 /* Hero */
 .hero {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 2rem;
+}
+
+.hero-grid,
+.about-card {
+  position: relative;
+  z-index: 1;
+}
+
+/* Full-height right-side Santa blended behind hero text in Christmas mode */
+.hero-santa-bg {
+  position: absolute;
+  top: -7rem;
+  right: -2.5rem;
+  width: min(62vw, 760px);
+  height: calc(100% + 7rem);
+  object-fit: cover;
+  object-position: center 22%;
+  z-index: 0;
+  pointer-events: none;
+  mix-blend-mode: lighten;
+  filter: contrast(1.04) brightness(0.92) saturate(0.95);
+  -webkit-mask-image:
+    linear-gradient(to left, #000 32%, rgba(0, 0, 0, 0.7) 60%, transparent 96%),
+    linear-gradient(to bottom, transparent 0%, #000 18%, #000 68%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to left, #000 32%, rgba(0, 0, 0, 0.7) 60%, transparent 96%),
+    linear-gradient(to bottom, transparent 0%, #000 18%, #000 68%, transparent 100%);
+  mask-composite: intersect;
 }
 
 .hero-grid {
@@ -439,26 +469,6 @@
 
 .hero-badge svg {
   color: var(--emerald);
-}
-
-/* Hero name + festive Santa companion in Christmas mode */
-.hero-name-row {
-  display: flex;
-  align-items: center;
-  gap: 1.1rem;
-  flex-wrap: wrap;
-}
-
-.hero-santa {
-  width: clamp(86px, 9vw, 126px);
-  height: clamp(86px, 9vw, 126px);
-  object-fit: contain;
-  border-radius: 50%;
-  mix-blend-mode: lighten;
-  -webkit-mask-image: radial-gradient(circle, #000 54%, transparent 94%);
-  mask-image: radial-gradient(circle, #000 54%, transparent 94%);
-  pointer-events: none;
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.38));
 }
 
 /* Full-screen Christmas gift-wrap unwrap overlay */
@@ -785,6 +795,28 @@
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--text-muted);
+}
+
+/* Festive gift box emptying out project cards in Christmas mode */
+.santa-gift-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  align-self: flex-start;
+  margin: -0.75rem 0 0.25rem;
+  padding: 0.35rem 0.9rem 0.35rem 0.5rem;
+  border-radius: 16px;
+  background: rgba(201, 52, 68, 0.1);
+  border: 1px dashed rgba(229, 193, 88, 0.42);
+  pointer-events: none;
+}
+
+.santa-gift-box__note {
+  font-family: 'Caveat', cursive;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #e5c158;
+  transform: rotate(-3deg);
 }
 
 /* Project cards */
@@ -1279,6 +1311,13 @@
 
   .hero-portrait__img {
     width: min(100%, 300px);
+  }
+
+  .hero-santa-bg {
+    top: -4rem;
+    right: -2rem;
+    width: 92vw;
+    opacity: 0.38 !important;
   }
 
   .reel-showcase {
