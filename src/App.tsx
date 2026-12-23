@@ -39,6 +39,7 @@ const NAV_ITEMS = [
 
 export default function App() {
   const [activeNav, setActiveNav] = useState<string>('about');
+  const [showThemeHint, setShowThemeHint] = useState<boolean>(true);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
       const saved = window.localStorage.getItem('resume-theme');
@@ -65,6 +66,18 @@ export default function App() {
       /* ignore storage errors */
     }
   }, [theme]);
+
+  // Hide the "you can switch themes" doodle once the user scrolls past #about
+  useEffect(() => {
+    const aboutEl = document.getElementById('about');
+    if (!aboutEl) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowThemeHint(entry.isIntersecting),
+      { threshold: 0.2 }
+    );
+    observer.observe(aboutEl);
+    return () => observer.disconnect();
+  }, []);
 
   // Subtle, smooth cursor-following ambient tint (desktop pointers only)
   useEffect(() => {
@@ -187,7 +200,7 @@ export default function App() {
               </span>
               <span className="theme-toggle__thumb" aria-hidden="true" />
             </button>
-            <div className="theme-doodle" aria-hidden="true">
+            <div className={`theme-doodle ${showThemeHint ? '' : 'theme-doodle--hidden'}`} aria-hidden="true">
               <svg
                 className="theme-doodle__arrow"
                 width="32"
