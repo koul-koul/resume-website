@@ -141,15 +141,6 @@ export const SKILL_GROUPS: SkillGroup[] = [
 
 export const EXPERIENCE_ITEMS: TimelineItem[] = [
   {
-    period: '2026 — Present',
-    role: 'Add your role or internship title',
-    org: 'Add company / organization',
-    location: 'Add location',
-    summary:
-      'Replace this slot with your real work experience, internships, freelance projects, or club leadership roles.',
-    isPlaceholder: true,
-  },
-  {
     period: '2025 — 2026',
     role: 'Independent Builder',
     org: 'NEXORA & Personal Projects',
