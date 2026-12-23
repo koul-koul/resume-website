@@ -441,6 +441,179 @@
   color: var(--emerald);
 }
 
+/* Hero name + festive Santa companion in Christmas mode */
+.hero-name-row {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+}
+
+.hero-santa {
+  width: clamp(86px, 9vw, 126px);
+  height: clamp(86px, 9vw, 126px);
+  object-fit: contain;
+  border-radius: 50%;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(circle, #000 54%, transparent 94%);
+  mask-image: radial-gradient(circle, #000 54%, transparent 94%);
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.38));
+}
+
+/* Full-screen Christmas gift-wrap unwrap overlay */
+.gift-unwrap {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  perspective: 1400px;
+  overflow: hidden;
+}
+
+.gift-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 51%;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(229, 193, 88, 0.07) 0px,
+      rgba(229, 193, 88, 0.07) 14px,
+      transparent 14px,
+      transparent 34px
+    ),
+    linear-gradient(155deg, #b8293a 0%, #8e1d2b 58%, #6d1520 100%);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.28);
+}
+
+.gift-panel--left {
+  left: 0;
+  transform-origin: left center;
+  border-right: 2px solid rgba(229, 193, 88, 0.55);
+}
+
+.gift-panel--right {
+  right: 0;
+  transform-origin: right center;
+  border-left: 2px solid rgba(229, 193, 88, 0.55);
+}
+
+.gift-ribbon-h {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 44px;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    180deg,
+    #f2d87c 0%,
+    #e5c158 45%,
+    #b98e27 100%
+  );
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+}
+
+.gift-ribbon-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 44px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    #b98e27 0%,
+    #e5c158 42%,
+    #f6e193 52%,
+    #e5c158 62%,
+    #b98e27 100%
+  );
+  box-shadow: 0 0 28px rgba(0, 0, 0, 0.36);
+}
+
+.gift-bow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 140px;
+  height: 110px;
+  margin-left: -70px;
+  margin-top: -55px;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.42));
+}
+
+.gift-bow__loop {
+  position: absolute;
+  top: 8px;
+  width: 68px;
+  height: 52px;
+  border-radius: 50% 50% 42% 42%;
+  border: 14px solid #e5c158;
+  background: rgba(185, 142, 39, 0.28);
+}
+
+.gift-bow__loop--l {
+  left: 4px;
+  transform: rotate(-22deg);
+}
+
+.gift-bow__loop--r {
+  right: 4px;
+  transform: rotate(22deg);
+}
+
+.gift-bow__tail {
+  position: absolute;
+  top: 46px;
+  width: 24px;
+  height: 60px;
+  border-radius: 4px 4px 10px 10px;
+  background: linear-gradient(180deg, #e5c158, #b98e27);
+}
+
+.gift-bow__tail--l {
+  left: 40px;
+  transform: rotate(22deg);
+}
+
+.gift-bow__tail--r {
+  right: 40px;
+  transform: rotate(-22deg);
+}
+
+.gift-bow__knot {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f6e193 0%, #e5c158 55%, #b98e27 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.gift-sparks {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+.gift-spark {
+  position: absolute;
+  border-radius: 50%;
+  background: #fffdf5;
+  box-shadow: 0 0 12px rgba(255, 250, 220, 0.9);
+}
+
+.gift-spark--gold {
+  background: #f2d87c;
+  box-shadow: 0 0 14px rgba(229, 193, 88, 0.95);
+}
+
 .hero-name {
   margin: 0;
   font-family: 'Syne', system-ui, -apple-system, sans-serif;

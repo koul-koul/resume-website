@@ -27,6 +27,7 @@ import {
   SKILL_GROUPS,
 } from './data/resume';
 import { SpotlightCard } from './components/SpotlightCard';
+import { GiftUnwrap } from './components/GiftUnwrap';
 import './App.css';
 
 const NAV_ITEMS = [
@@ -52,6 +53,7 @@ const SNOWFLAKES = Array.from({ length: 24 }, (_, i) => ({
 export default function App() {
   const [activeNav, setActiveNav] = useState<string>('about');
   const [showThemeHint, setShowThemeHint] = useState<boolean>(true);
+  const [unwrapping, setUnwrapping] = useState<boolean>(false);
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
       const saved = window.localStorage.getItem('resume-theme');
@@ -79,6 +81,17 @@ export default function App() {
       /* ignore storage errors */
     }
   }, [theme]);
+
+  const handleSelectTheme = (next: ThemeMode) => {
+    if (next === 'christmas' && theme !== 'christmas') {
+      setUnwrapping(true);
+      // Reveal Christmas palette right as the gift-wrap closes over the screen
+      window.setTimeout(() => setTheme('christmas'), 120);
+      return;
+    }
+    setUnwrapping(false);
+    setTheme(next);
+  };
 
   // Hide the "you can switch themes" doodle once the user scrolls past #about
   useEffect(() => {
@@ -138,6 +151,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <GiftUnwrap active={unwrapping} onComplete={() => setUnwrapping(false)} />
       <div className="resume-shell">
         {/* Scroll progress bar */}
         <motion.div className="scroll-progress" style={{ scaleX: smoothProgress }} />
@@ -227,7 +241,7 @@ export default function App() {
                 aria-label="Light mode"
                 title="Light mode"
                 className={`theme-toggle__btn theme-toggle__btn--sun ${theme === 'light' ? 'is-active' : ''}`}
-                onClick={() => setTheme('light')}
+                onClick={() => handleSelectTheme('light')}
               >
                 <Sun size={14} strokeWidth={2.2} />
               </button>
@@ -238,7 +252,7 @@ export default function App() {
                 aria-label="Dark mode"
                 title="Dark mode"
                 className={`theme-toggle__btn theme-toggle__btn--moon ${theme === 'dark' ? 'is-active' : ''}`}
-                onClick={() => setTheme('dark')}
+                onClick={() => handleSelectTheme('dark')}
               >
                 <Moon size={14} strokeWidth={2.2} />
               </button>
@@ -249,7 +263,7 @@ export default function App() {
                 aria-label="Christmas theme"
                 title="Christmas theme"
                 className={`theme-toggle__btn theme-toggle__btn--xmas ${theme === 'christmas' ? 'is-active' : ''}`}
-                onClick={() => setTheme('christmas')}
+                onClick={() => handleSelectTheme('christmas')}
               >
                 <Snowflake size={14} strokeWidth={2.2} />
               </button>
@@ -298,14 +312,32 @@ export default function App() {
                   <span>{RESUME_PROFILE.availability}</span>
                 </motion.div>
 
-                <motion.h1
-                  className="hero-name"
-                  initial={{ opacity: 0, y: 22 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {RESUME_PROFILE.fullName}
-                </motion.h1>
+                <div className="hero-name-row">
+                  <motion.h1
+                    className="hero-name"
+                    initial={{ opacity: 0, y: 22 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    {RESUME_PROFILE.fullName}
+                  </motion.h1>
+                  {theme === 'christmas' && (
+                    <motion.img
+                      key="santa-hero"
+                      src="./images/santa.jpg"
+                      alt="Santa Claus waving"
+                      className="hero-santa"
+                      initial={{ opacity: 0, scale: 0.6, rotate: -14, y: 12 }}
+                      animate={{ opacity: 1, scale: 1, rotate: [0, 4, -2, 0], y: [0, -6, 0] }}
+                      transition={{
+                        opacity: { duration: 0.45, delay: 0.72 },
+                        scale: { duration: 0.55, delay: 0.72, ease: [0.22, 1, 0.36, 1] },
+                        rotate: { duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: 1.2 },
+                        y: { duration: 3.8, repeat: Infinity, ease: 'easeInOut', delay: 1.2 },
+                      }}
+                    />
+                  )}
+                </div>
 
                 <motion.p
                   className="hero-headline"
