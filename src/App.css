@@ -233,11 +233,41 @@
   }
 }
 
+/* Soft minimal falling snow (Christmas mode only) */
+.snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #fffdf7;
+  box-shadow: 0 0 6px rgba(255, 250, 235, 0.55);
+  animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -16px, 0);
+  }
+  50% {
+    transform: translate3d(18px, 52vh, 0);
+  }
+  100% {
+    transform: translate3d(-10px, 105vh, 0);
+  }
+}
+
 .theme-toggle {
   position: relative;
   flex: none;
   display: block;
-  width: 70px;
+  width: 100px;
   height: 40px;
   padding: 0;
   border-radius: 999px;
@@ -254,38 +284,43 @@
   border-color: var(--accent);
 }
 
-/* Exact 30×30 slots mathematically identical to the 30×30 thumb:
-   outer 70×40 - 2px border = 68×38 inner; slots at (4,4) and (34,4) */
-.theme-toggle__icon {
+/* Exact 30×30 slots mathematically identical to the 30×30 sliding thumb:
+   outer 100×40 - 2px border = 98×38 inner; slots at (4,4), (34,4), (64,4) */
+.theme-toggle__btn {
   position: absolute;
   top: 4px;
   width: 30px;
   height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   line-height: 0;
+  border-radius: 999px;
   transition: color 0.22s ease;
 }
 
-.theme-toggle__icon--sun {
+.theme-toggle__btn--sun {
   left: 4px;
 }
 
-.theme-toggle__icon--moon {
+.theme-toggle__btn--moon {
   left: 34px;
 }
 
-.theme-toggle__icon svg {
+.theme-toggle__btn--xmas {
+  left: 64px;
+}
+
+.theme-toggle__btn svg {
   display: block;
 }
 
-.theme-toggle:not(.theme-toggle--dark) .theme-toggle__icon--sun {
-  color: var(--cta-fg);
-}
-
-.theme-toggle--dark .theme-toggle__icon--moon {
+.theme-toggle__btn.is-active {
   color: var(--cta-fg);
 }
 
@@ -297,13 +332,21 @@
   height: 30px;
   border-radius: 999px;
   background: var(--cta-bg);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
   z-index: 1;
 }
 
+.theme-toggle--light .theme-toggle__thumb {
+  transform: translateX(0);
+}
+
 .theme-toggle--dark .theme-toggle__thumb {
   transform: translateX(30px);
+}
+
+.theme-toggle--christmas .theme-toggle__thumb {
+  transform: translateX(60px);
 }
 
 /* Main Layout — full laptop viewport width with clean gutters */
@@ -1099,28 +1142,40 @@
   }
 
   .theme-toggle {
-    width: 62px;
+    width: 88px;
     height: 36px;
   }
 
-  .theme-toggle__icon,
+  .theme-toggle__btn,
   .theme-toggle__thumb {
     top: 4px;
     width: 26px;
     height: 26px;
   }
 
-  .theme-toggle__icon--sun,
+  .theme-toggle__btn--sun,
   .theme-toggle__thumb {
     left: 4px;
   }
 
-  .theme-toggle__icon--moon {
+  .theme-toggle__btn--moon {
     left: 30px;
+  }
+
+  .theme-toggle__btn--xmas {
+    left: 56px;
+  }
+
+  .theme-toggle--light .theme-toggle__thumb {
+    transform: translateX(0);
   }
 
   .theme-toggle--dark .theme-toggle__thumb {
     transform: translateX(26px);
+  }
+
+  .theme-toggle--christmas .theme-toggle__thumb {
+    transform: translateX(52px);
   }
 
   .proj-btn,

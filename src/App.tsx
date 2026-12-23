@@ -14,6 +14,7 @@ import {
   MapPin,
   Moon,
   Play,
+  Snowflake,
   Sparkles,
   Sun,
   User,
@@ -37,13 +38,25 @@ const NAV_ITEMS = [
   { id: 'contact', label: 'Contact' },
 ] as const;
 
+type ThemeMode = 'light' | 'dark' | 'christmas';
+
+const SNOWFLAKES = Array.from({ length: 24 }, (_, i) => ({
+  id: i,
+  left: `${(i * 41 + 7) % 100}%`,
+  size: `${2.5 + (i % 4) * 1.4}px`,
+  duration: `${8 + (i % 7) * 1.9}s`,
+  delay: `-${(i * 1.3) % 12}s`,
+  opacity: 0.25 + (i % 4) * 0.15,
+}));
+
 export default function App() {
   const [activeNav, setActiveNav] = useState<string>('about');
   const [showThemeHint, setShowThemeHint] = useState<boolean>(true);
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+  const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
       const saved = window.localStorage.getItem('resume-theme');
-      return saved === 'dark' ? 'dark' : 'light';
+      if (saved === 'dark' || saved === 'christmas' || saved === 'light') return saved;
+      return 'light';
     } catch {
       return 'light';
     }
@@ -129,9 +142,27 @@ export default function App() {
         {/* Scroll progress bar */}
         <motion.div className="scroll-progress" style={{ scaleX: smoothProgress }} />
 
-        {/* Soft light atmospheric background + subtle cursor glow */}
+        {/* Soft atmospheric background + subtle cursor glow + optional snow in Christmas mode */}
         <div className="ambient-bg" aria-hidden="true">
           <div ref={cursorGlowRef} className="cursor-glow" />
+          {theme === 'christmas' && (
+            <div className="snow-layer">
+              {SNOWFLAKES.map((flake) => (
+                <span
+                  key={flake.id}
+                  className="snowflake"
+                  style={{
+                    left: flake.left,
+                    width: flake.size,
+                    height: flake.size,
+                    opacity: flake.opacity,
+                    animationDuration: flake.duration,
+                    animationDelay: flake.delay,
+                  }}
+                />
+              ))}
+            </div>
+          )}
           <div className="aurora aurora--cyan" />
           <div className="aurora aurora--violet" />
           <div className="aurora aurora--emerald" />
@@ -181,25 +212,48 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Separate sliding light/dark switch with tiny animated doodle note underneath */}
+          {/* Separate 3-way sliding theme switch: Light · Dark · Christmas */}
           <div className="theme-toggle-wrap">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={theme === 'dark'}
-              className={`theme-toggle ${theme === 'dark' ? 'theme-toggle--dark' : ''}`}
-              onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-              aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-              title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            <div
+              className={`theme-toggle theme-toggle--${theme}`}
+              role="radiogroup"
+              aria-label="Color theme"
             >
-              <span className="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">
-                <Sun size={14} strokeWidth={2.2} />
-              </span>
-              <span className="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">
-                <Moon size={14} strokeWidth={2.2} />
-              </span>
               <span className="theme-toggle__thumb" aria-hidden="true" />
-            </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={theme === 'light'}
+                aria-label="Light mode"
+                title="Light mode"
+                className={`theme-toggle__btn theme-toggle__btn--sun ${theme === 'light' ? 'is-active' : ''}`}
+                onClick={() => setTheme('light')}
+              >
+                <Sun size={14} strokeWidth={2.2} />
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={theme === 'dark'}
+                aria-label="Dark mode"
+                title="Dark mode"
+                className={`theme-toggle__btn theme-toggle__btn--moon ${theme === 'dark' ? 'is-active' : ''}`}
+                onClick={() => setTheme('dark')}
+              >
+                <Moon size={14} strokeWidth={2.2} />
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={theme === 'christmas'}
+                aria-label="Christmas theme"
+                title="Christmas theme"
+                className={`theme-toggle__btn theme-toggle__btn--xmas ${theme === 'christmas' ? 'is-active' : ''}`}
+                onClick={() => setTheme('christmas')}
+              >
+                <Snowflake size={14} strokeWidth={2.2} />
+              </button>
+            </div>
             <div className={`theme-doodle ${showThemeHint ? '' : 'theme-doodle--hidden'}`} aria-hidden="true">
               <svg
                 className="theme-doodle__arrow"
