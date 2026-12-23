@@ -150,18 +150,28 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+@page {
+  size: A4;
+  margin: 11mm 13mm;
+}
+
 @media print {
+  html,
   body {
-    background: #ffffff;
-    color: #111114;
+    background: #ffffff !important;
+    color: #111114 !important;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
   }
 
-  .ambient-bg,
-  .scroll-progress,
-  .floating-nav,
-  .hero-actions,
-  .contact-cta-group,
-  .reel-showcase {
+  .resume-shell,
+  .gift-unwrap {
     display: none !important;
+  }
+
+  .print-resume {
+    display: block !important;
   }
 }

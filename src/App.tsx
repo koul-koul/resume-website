@@ -101,6 +101,46 @@ export default function App() {
     setTheme(next);
   };
 
+  // Sync top navigation highlight smoothly as the user scrolls through sections
+  useEffect(() => {
+    const ids = NAV_ITEMS.map((item) => item.id);
+    let rafId = 0;
+
+    const updateActive = () => {
+      const scrollBottom = window.scrollY + window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+      if (scrollBottom >= docHeight - 60) {
+        setActiveNav(ids[ids.length - 1]);
+        return;
+      }
+
+      const probeY = window.innerHeight * 0.34;
+      let current: string = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= probeY) {
+          current = id;
+        }
+      }
+      setActiveNav(current);
+    };
+
+    const onScroll = () => {
+      window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(updateActive);
+    };
+
+    updateActive();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   // Hide the "you can switch themes" doodle once the user scrolls past #about
   useEffect(() => {
     const aboutEl = document.getElementById('about');
@@ -862,6 +902,89 @@ export default function App() {
           </a>
         </footer>
       </div>
+
+      {/* Dedicated clean, single-page ATS-friendly resume rendered ONLY when printing / saving PDF */}
+      <article className="print-resume" aria-hidden="true">
+        <header className="pr-header">
+          <div>
+            <h1>{RESUME_PROFILE.fullName}</h1>
+            <p className="pr-headline">{RESUME_PROFILE.headline}</p>
+          </div>
+          <div className="pr-contact">
+            <span>Age {RESUME_PROFILE.age} · {RESUME_PROFILE.location}</span>
+            <span>{RESUME_PROFILE.email}</span>
+            <span>github.com/{RESUME_PROFILE.handle}</span>
+          </div>
+        </header>
+
+        <section className="pr-section">
+          <h2>Summary</h2>
+          <p className="pr-text">{RESUME_PROFILE.summary}</p>
+        </section>
+
+        <section className="pr-section">
+          <h2>Selected Projects</h2>
+          {FEATURED_PROJECTS.map((project) => (
+            <div key={project.id} className="pr-item">
+              <div className="pr-item__head">
+                <strong>
+                  {project.title} — <span className="pr-muted">{project.tagline}</span>
+                </strong>
+                <span className="pr-meta">{project.year}</span>
+              </div>
+              <p className="pr-repo">{project.repoUrl.replace('https://', '')}</p>
+              <ul>
+                {project.highlights.map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+              <p className="pr-stack">Stack: {project.stack.join(' · ')}</p>
+            </div>
+          ))}
+        </section>
+
+        <section className="pr-section">
+          <h2>Skills &amp; Tools</h2>
+          <div className="pr-skills">
+            {SKILL_GROUPS.map((group) => (
+              <div key={group.category}>
+                <strong>{group.category}</strong>
+                <p>{group.items.map((s) => s.name).join(' · ')}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div className="pr-two-col">
+          <section className="pr-section">
+            <h2>Experience</h2>
+            {EXPERIENCE_ITEMS.filter((e) => !e.isPlaceholder).map((item, i) => (
+              <div key={i} className="pr-item">
+                <div className="pr-item__head">
+                  <strong>{item.role}</strong>
+                  <span className="pr-meta">{item.period}</span>
+                </div>
+                <p className="pr-muted">{item.org} · {item.location}</p>
+                <p className="pr-text">{item.summary}</p>
+              </div>
+            ))}
+          </section>
+
+          <section className="pr-section">
+            <h2>Education</h2>
+            {EDUCATION_ITEMS.map((item, i) => (
+              <div key={i} className="pr-item">
+                <div className="pr-item__head">
+                  <strong>{item.role}</strong>
+                  <span className="pr-meta">{item.period}</span>
+                </div>
+                <p className="pr-muted">{item.org} · {item.location}</p>
+                <p className="pr-text">{item.summary}</p>
+              </div>
+            ))}
+          </section>
+        </div>
+      </article>
     </MotionConfig>
   );
 }

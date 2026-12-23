@@ -1386,6 +1386,156 @@
   }
 }
 
+/* Dedicated clean single-page printable resume (hidden on screen, shown on PDF/print) */
+.print-resume {
+  display: none;
+  color: #111114;
+  background: #ffffff;
+  font-size: 9.2pt;
+  line-height: 1.42;
+}
+
+.pr-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1.5px solid #111114;
+}
+
+.pr-header h1 {
+  margin: 0;
+  font-family: 'Syne', 'Inter', system-ui, sans-serif;
+  font-size: 21pt;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: #111114;
+}
+
+.pr-headline {
+  margin: 3px 0 0;
+  font-size: 10pt;
+  font-weight: 600;
+  color: #4f46e5;
+}
+
+.pr-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 8.6pt;
+  color: #3f3f46;
+}
+
+.pr-section {
+  margin-bottom: 11px;
+  break-inside: avoid;
+}
+
+.pr-section h2 {
+  margin: 0 0 6px;
+  font-size: 8.2pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #4f46e5;
+  border-bottom: 1px solid #e4e4e7;
+  padding-bottom: 3px;
+}
+
+.pr-text {
+  margin: 0;
+  color: #27272a;
+}
+
+.pr-item {
+  margin-bottom: 8px;
+  break-inside: avoid;
+}
+
+.pr-item:last-child {
+  margin-bottom: 0;
+}
+
+.pr-item__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.pr-item__head strong {
+  font-size: 9.5pt;
+  color: #111114;
+}
+
+.pr-muted {
+  margin: 1px 0 0;
+  color: #52525b;
+  font-weight: 500;
+  font-size: 8.6pt;
+}
+
+.pr-meta {
+  font-size: 8.2pt;
+  font-weight: 600;
+  color: #52525b;
+  white-space: nowrap;
+}
+
+.pr-repo {
+  margin: 1px 0 3px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 7.6pt;
+  color: #4f46e5;
+}
+
+.pr-item ul {
+  margin: 2px 0 3px;
+  padding-left: 16px;
+  color: #27272a;
+}
+
+.pr-item li {
+  margin-bottom: 1.5px;
+}
+
+.pr-stack {
+  margin: 0;
+  font-size: 8pt;
+  color: #52525b;
+}
+
+.pr-skills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pr-skills strong {
+  display: block;
+  font-size: 8.6pt;
+  color: #111114;
+  margin-bottom: 2px;
+}
+
+.pr-skills p {
+  margin: 0;
+  font-size: 8.1pt;
+  color: #3f3f46;
+  line-height: 1.38;
+}
+
+.pr-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
