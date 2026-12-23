@@ -27,7 +27,6 @@ import {
   SKILL_GROUPS,
 } from './data/resume';
 import { SpotlightCard } from './components/SpotlightCard';
-import { GiftUnwrap } from './components/GiftUnwrap';
 import './App.css';
 
 const NAV_ITEMS = [
@@ -50,10 +49,18 @@ const SNOWFLAKES = Array.from({ length: 24 }, (_, i) => ({
   opacity: 0.25 + (i % 4) * 0.15,
 }));
 
+const TREE_DOODLES = [
+  { id: 1, top: '12%', left: '4%', scale: 1.05, rotate: -6, delay: '0s' },
+  { id: 2, top: '16%', right: '5%', scale: 1.25, rotate: 5, delay: '0.8s' },
+  { id: 3, top: '44%', left: '2.5%', scale: 0.9, rotate: 4, delay: '1.4s' },
+  { id: 4, top: '52%', right: '4%', scale: 1.1, rotate: -5, delay: '0.4s' },
+  { id: 5, top: '76%', left: '6%', scale: 1.2, rotate: -4, delay: '1.8s' },
+  { id: 6, top: '80%', right: '7%', scale: 0.95, rotate: 7, delay: '1.1s' },
+];
+
 export default function App() {
   const [activeNav, setActiveNav] = useState<string>('about');
   const [showThemeHint, setShowThemeHint] = useState<boolean>(true);
-  const [unwrapping, setUnwrapping] = useState<boolean>(false);
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
       const saved = window.localStorage.getItem('resume-theme');
@@ -81,17 +88,6 @@ export default function App() {
       /* ignore storage errors */
     }
   }, [theme]);
-
-  const handleSelectTheme = (next: ThemeMode) => {
-    if (next === 'christmas' && theme !== 'christmas') {
-      setUnwrapping(true);
-      // Reveal Christmas palette right as the gift-wrap closes over the screen
-      window.setTimeout(() => setTheme('christmas'), 120);
-      return;
-    }
-    setUnwrapping(false);
-    setTheme(next);
-  };
 
   // Hide the "you can switch themes" doodle once the user scrolls past #about
   useEffect(() => {
@@ -151,7 +147,6 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <GiftUnwrap active={unwrapping} onComplete={() => setUnwrapping(false)} />
       <div className="resume-shell">
         {/* Scroll progress bar */}
         <motion.div className="scroll-progress" style={{ scaleX: smoothProgress }} />
@@ -160,7 +155,58 @@ export default function App() {
         <div className="ambient-bg" aria-hidden="true">
           <div ref={cursorGlowRef} className="cursor-glow" />
           {theme === 'christmas' && (
-            <div className="snow-layer">
+            <>
+              <div className="xmas-trees-layer">
+                {TREE_DOODLES.map((t) => (
+                  <svg
+                    key={t.id}
+                    className="xmas-tree-doodle"
+                    width="88"
+                    height="112"
+                    viewBox="0 0 88 112"
+                    fill="none"
+                    style={{
+                      top: t.top,
+                      left: 'left' in t ? t.left : undefined,
+                      right: 'right' in t ? t.right : undefined,
+                      transform: `scale(${t.scale}) rotate(${t.rotate}deg)`,
+                      animationDelay: t.delay,
+                    }}
+                  >
+                    {/* Tiny star topper */}
+                    <path
+                      d="M44 4L46.3 10.6L53 11.4L47.8 15.8L49.4 22.4L44 18.7L38.6 22.4L40.2 15.8L35 11.4L41.7 10.6L44 4Z"
+                      stroke="rgba(229, 193, 88, 0.72)"
+                      strokeWidth="1.6"
+                      strokeLinejoin="round"
+                    />
+                    {/* Hand-drawn pine tiers */}
+                    <path
+                      d="M44 22L24 47H34L17 70H31L12 94H76L57 70H71L54 47H64L44 22Z"
+                      stroke="rgba(229, 193, 88, 0.34)"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    {/* Subtle garland zig-zag */}
+                    <path
+                      d="M32 52C38 56 48 56 56 50M24 76C34 82 52 82 64 74"
+                      stroke="rgba(229, 83, 97, 0.4)"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                    />
+                    {/* Trunk */}
+                    <path
+                      d="M39 94V106H49V94"
+                      stroke="rgba(229, 193, 88, 0.3)"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                ))}
+              </div>
+              <div className="snow-layer">
               {SNOWFLAKES.map((flake) => (
                 <span
                   key={flake.id}
@@ -176,6 +222,7 @@ export default function App() {
                 />
               ))}
             </div>
+            </>
           )}
           <div className="aurora aurora--cyan" />
           <div className="aurora aurora--violet" />
@@ -241,7 +288,7 @@ export default function App() {
                 aria-label="Light mode"
                 title="Light mode"
                 className={`theme-toggle__btn theme-toggle__btn--sun ${theme === 'light' ? 'is-active' : ''}`}
-                onClick={() => handleSelectTheme('light')}
+                onClick={() => setTheme('light')}
               >
                 <Sun size={14} strokeWidth={2.2} />
               </button>
@@ -252,7 +299,7 @@ export default function App() {
                 aria-label="Dark mode"
                 title="Dark mode"
                 className={`theme-toggle__btn theme-toggle__btn--moon ${theme === 'dark' ? 'is-active' : ''}`}
-                onClick={() => handleSelectTheme('dark')}
+                onClick={() => setTheme('dark')}
               >
                 <Moon size={14} strokeWidth={2.2} />
               </button>
@@ -263,7 +310,7 @@ export default function App() {
                 aria-label="Christmas theme"
                 title="Christmas theme"
                 className={`theme-toggle__btn theme-toggle__btn--xmas ${theme === 'christmas' ? 'is-active' : ''}`}
-                onClick={() => handleSelectTheme('christmas')}
+                onClick={() => setTheme('christmas')}
               >
                 <Snowflake size={14} strokeWidth={2.2} />
               </button>
@@ -300,18 +347,6 @@ export default function App() {
         <main id="top" className="resume-main">
           {/* HERO */}
           <section id="about" className="hero">
-            {theme === 'christmas' && (
-              <motion.img
-                key="santa-hero-bg"
-                src="./images/santa.jpg"
-                alt=""
-                aria-hidden="true"
-                className="hero-santa-bg"
-                initial={{ opacity: 0, scale: 1.04, x: 24 }}
-                animate={{ opacity: 0.62, scale: 1, x: 0 }}
-                transition={{ duration: 0.9, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              />
-            )}
             <div className={`hero-grid ${RESUME_PROFILE.photoUrl ? 'hero-grid--with-photo' : ''}`}>
               <div className="hero-content">
                 <motion.div
@@ -461,64 +496,14 @@ export default function App() {
               <p>Direct links to the repositories behind my featured engineering work.</p>
             </motion.div>
 
-            {theme === 'christmas' && (
-              <motion.div
-                key="gift-drop-source"
-                className="santa-gift-box"
-                aria-hidden="true"
-                initial={{ opacity: 0, scale: 0.7, rotate: -18, y: -24 }}
-                whileInView={{ opacity: 1, scale: 1, rotate: -8, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <svg width="86" height="82" viewBox="0 0 86 82" fill="none">
-                  {/* Tilted open lid */}
-                  <motion.g
-                    initial={{ rotate: 0, y: 8 }}
-                    whileInView={{ rotate: -26, y: -8 }}
-                    viewport={{ once: true, amount: 0.25 }}
-                    transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                    style={{ originX: '18px', originY: '34px' }}
-                  >
-                    <rect x="8" y="20" width="70" height="16" rx="4" fill="#c93444" stroke="#e5c158" strokeWidth="2" />
-                    <rect x="37" y="20" width="12" height="16" fill="#e5c158" />
-                    <circle cx="34" cy="14" r="6" stroke="#e5c158" strokeWidth="3.5" />
-                    <circle cx="52" cy="14" r="6" stroke="#e5c158" strokeWidth="3.5" />
-                  </motion.g>
-                  {/* Gift box body */}
-                  <rect x="14" y="36" width="58" height="38" rx="6" fill="#9e2432" stroke="#e5c158" strokeWidth="2" />
-                  <rect x="37" y="36" width="12" height="38" fill="#e5c158" />
-                  <rect x="14" y="51" width="58" height="8" fill="#e5c158" opacity="0.88" />
-                </svg>
-                <span className="santa-gift-box__note">freshly unwrapped</span>
-              </motion.div>
-            )}
-
             <div className="projects-grid">
               {FEATURED_PROJECTS.map((project, idx) => (
                 <motion.div
-                  key={`${project.id}-${theme}`}
-                  initial={
-                    theme === 'christmas'
-                      ? { opacity: 0, y: -85, scale: 0.55, rotate: idx % 2 === 0 ? -9 : 9 }
-                      : { opacity: 0, y: 24 }
-                  }
-                  whileInView={
-                    theme === 'christmas'
-                      ? { opacity: 1, y: 0, scale: 1, rotate: 0 }
-                      : { opacity: 1, y: 0 }
-                  }
+                  key={project.id}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
-                  transition={
-                    theme === 'christmas'
-                      ? {
-                          type: 'spring',
-                          stiffness: 185,
-                          damping: 16,
-                          delay: 0.25 + idx * 0.14,
-                        }
-                      : { duration: 0.55, delay: idx * 0.12 }
-                  }
+                  transition={{ duration: 0.55, delay: idx * 0.12 }}
                 >
                   <SpotlightCard accent={project.accent} className="project-card">
                     <div className="project-card__top">

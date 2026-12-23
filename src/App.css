@@ -233,6 +233,31 @@
   }
 }
 
+/* Minimalist hand-drawn Christmas tree doodles in background (Christmas mode only) */
+.xmas-trees-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.xmas-tree-doodle {
+  position: absolute;
+  opacity: 0.72;
+  animation: tree-sway 7s ease-in-out infinite;
+}
+
+@keyframes tree-sway {
+  0%,
+  100% {
+    filter: brightness(0.95);
+  }
+  50% {
+    filter: brightness(1.18);
+  }
+}
+
 /* Soft minimal falling snow (Christmas mode only) */
 .snow-layer {
   position: fixed;
@@ -364,40 +389,10 @@
 
 /* Hero */
 .hero {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 2rem;
-}
-
-.hero-grid,
-.about-card {
-  position: relative;
-  z-index: 1;
-}
-
-/* Full-height right-side Santa blended behind hero text in Christmas mode */
-.hero-santa-bg {
-  position: absolute;
-  top: -7rem;
-  right: -2.5rem;
-  width: min(62vw, 760px);
-  height: calc(100% + 7rem);
-  object-fit: cover;
-  object-position: center 22%;
-  z-index: 0;
-  pointer-events: none;
-  mix-blend-mode: lighten;
-  filter: contrast(1.04) brightness(0.92) saturate(0.95);
-  -webkit-mask-image:
-    linear-gradient(to left, #000 32%, rgba(0, 0, 0, 0.7) 60%, transparent 96%),
-    linear-gradient(to bottom, transparent 0%, #000 18%, #000 68%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to left, #000 32%, rgba(0, 0, 0, 0.7) 60%, transparent 96%),
-    linear-gradient(to bottom, transparent 0%, #000 18%, #000 68%, transparent 100%);
-  mask-composite: intersect;
 }
 
 .hero-grid {
@@ -469,159 +464,6 @@
 
 .hero-badge svg {
   color: var(--emerald);
-}
-
-/* Full-screen Christmas gift-wrap unwrap overlay */
-.gift-unwrap {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  pointer-events: none;
-  perspective: 1400px;
-  overflow: hidden;
-}
-
-.gift-panel {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 51%;
-  background:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(229, 193, 88, 0.07) 0px,
-      rgba(229, 193, 88, 0.07) 14px,
-      transparent 14px,
-      transparent 34px
-    ),
-    linear-gradient(155deg, #b8293a 0%, #8e1d2b 58%, #6d1520 100%);
-  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.28);
-}
-
-.gift-panel--left {
-  left: 0;
-  transform-origin: left center;
-  border-right: 2px solid rgba(229, 193, 88, 0.55);
-}
-
-.gift-panel--right {
-  right: 0;
-  transform-origin: right center;
-  border-left: 2px solid rgba(229, 193, 88, 0.55);
-}
-
-.gift-ribbon-h {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 44px;
-  transform: translateY(-50%);
-  background: linear-gradient(
-    180deg,
-    #f2d87c 0%,
-    #e5c158 45%,
-    #b98e27 100%
-  );
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
-}
-
-.gift-ribbon-v {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 44px;
-  transform: translateX(-50%);
-  background: linear-gradient(
-    90deg,
-    #b98e27 0%,
-    #e5c158 42%,
-    #f6e193 52%,
-    #e5c158 62%,
-    #b98e27 100%
-  );
-  box-shadow: 0 0 28px rgba(0, 0, 0, 0.36);
-}
-
-.gift-bow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 140px;
-  height: 110px;
-  margin-left: -70px;
-  margin-top: -55px;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.42));
-}
-
-.gift-bow__loop {
-  position: absolute;
-  top: 8px;
-  width: 68px;
-  height: 52px;
-  border-radius: 50% 50% 42% 42%;
-  border: 14px solid #e5c158;
-  background: rgba(185, 142, 39, 0.28);
-}
-
-.gift-bow__loop--l {
-  left: 4px;
-  transform: rotate(-22deg);
-}
-
-.gift-bow__loop--r {
-  right: 4px;
-  transform: rotate(22deg);
-}
-
-.gift-bow__tail {
-  position: absolute;
-  top: 46px;
-  width: 24px;
-  height: 60px;
-  border-radius: 4px 4px 10px 10px;
-  background: linear-gradient(180deg, #e5c158, #b98e27);
-}
-
-.gift-bow__tail--l {
-  left: 40px;
-  transform: rotate(22deg);
-}
-
-.gift-bow__tail--r {
-  right: 40px;
-  transform: rotate(-22deg);
-}
-
-.gift-bow__knot {
-  position: absolute;
-  top: 26px;
-  left: 50%;
-  width: 34px;
-  height: 34px;
-  margin-left: -17px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #f6e193 0%, #e5c158 55%, #b98e27 100%);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-}
-
-.gift-sparks {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-}
-
-.gift-spark {
-  position: absolute;
-  border-radius: 50%;
-  background: #fffdf5;
-  box-shadow: 0 0 12px rgba(255, 250, 220, 0.9);
-}
-
-.gift-spark--gold {
-  background: #f2d87c;
-  box-shadow: 0 0 14px rgba(229, 193, 88, 0.95);
 }
 
 .hero-name {
@@ -795,28 +637,6 @@
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--text-muted);
-}
-
-/* Festive gift box emptying out project cards in Christmas mode */
-.santa-gift-box {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  align-self: flex-start;
-  margin: -0.75rem 0 0.25rem;
-  padding: 0.35rem 0.9rem 0.35rem 0.5rem;
-  border-radius: 16px;
-  background: rgba(201, 52, 68, 0.1);
-  border: 1px dashed rgba(229, 193, 88, 0.42);
-  pointer-events: none;
-}
-
-.santa-gift-box__note {
-  font-family: 'Caveat', cursive;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #e5c158;
-  transform: rotate(-3deg);
 }
 
 /* Project cards */
@@ -1313,11 +1133,8 @@
     width: min(100%, 300px);
   }
 
-  .hero-santa-bg {
-    top: -4rem;
-    right: -2rem;
-    width: 92vw;
-    opacity: 0.38 !important;
+  .xmas-tree-doodle {
+    opacity: 0.35;
   }
 
   .reel-showcase {
