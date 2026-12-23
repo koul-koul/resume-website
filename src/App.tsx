@@ -286,14 +286,6 @@ export default function App() {
         {/* Top shelf: floating nav + separate sliding theme toggle to its right */}
         <div className="top-shelf">
           <nav className="floating-nav" aria-label="Resume sections">
-            <a
-              href="#top"
-              className="floating-nav__brand"
-              onClick={() => setActiveNav('about')}
-            >
-              <span className="brand-dot" />
-              TK
-            </a>
             <div className="floating-nav__links">
               {NAV_ITEMS.map((item) => (
                 <a
