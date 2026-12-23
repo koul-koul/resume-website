@@ -5,6 +5,8 @@ export interface ProjectItem {
   description: string;
   repoUrl: string;
   liveUrl?: string;
+  videoUrl?: string;
+  videoPosterUrl?: string;
   visibility: 'PUBLIC' | 'PRIVATE';
   language: string;
   year: string;
@@ -30,18 +32,18 @@ export interface SkillGroup {
 export const RESUME_PROFILE = {
   fullName: 'Tanishq Koul',
   handle: 'koul-koul',
-  headline: 'Full-Stack & AI Security Builder',
-  subheadline:
-    'Building intelligent cybersecurity systems, fast interactive web apps, and motion-driven user experiences.',
-  age: 'Add your age',
-  location: 'Add your city, country',
+  headline: 'AI-Assisted Builder & Motion Creator',
+  subheadline: 'Using AI to ship apps, websites, and motion reels.',
+  age: '21',
+  location: 'Pune, Maharashtra, India',
   availability: 'Open to opportunities & collaborations',
   email: 'krishkoul08@gmail.com',
   githubUrl: 'https://github.com/koul-koul',
   linkedinUrl: '',
+  photoUrl: '', // Drop your portrait at public/images/profile.jpg and set './images/profile.jpg'
   summary:
-    'Developer focused on practical full-stack software and AI-driven security tooling. Passionate about clean architecture, responsive interfaces, and shipping projects from idea to deployment. Edit this bio anytime inside src/data/resume.ts.',
-  isSummaryPlaceholder: true,
+    'Final-year B.E. student from Pune turning ideas into working apps, websites, and promo reels with AI.',
+  isSummaryPlaceholder: false,
 };
 
 export const FEATURED_PROJECTS: ProjectItem[] = [
@@ -91,17 +93,19 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     description:
       'Automated Python + FFmpeg video clipping pipeline that downloads permitted YouTube or Twitch VODs and live chat replays via yt-dlp, detects chat-velocity hype spikes (with audio-energy fallback), renders 1080×1920 9:16 Reels, and queues approved clips for Instagram Graph API publishing.',
     repoUrl: 'https://github.com/koul-koul/stream-clipper',
+    videoUrl: './videos/stream-clipper-reel.mp4',
+    videoPosterUrl: './videos/stream-clipper-poster.png',
     visibility: 'PUBLIC',
     language: 'Python',
     year: '2026',
     accent: '#8b5cf6',
     highlights: [
-      'Sliding-window chat-velocity spike detection with cooldown merging',
-      'FFmpeg 9:16 blurred-fill & center-crop Reel rendering (-10s/+10s)',
-      'YouTube live chat replay parser + audio loudness fallback detector',
-      'Dry-run-first official Instagram Graph API publishing pipeline',
+      'Sliding-window chat + volume spike fusion with retention scoring',
+      'FFmpeg 9:16 split-screen Reels with word-by-word karaoke captions',
+      'YouTube & Twitch chat replay fetchers with 189 automated tests',
+      'Built a 9:16 Remotion promo Reel (10–14× blur, −14 LUFS VO + SFX)',
     ],
-    stack: ['Python', 'FFmpeg', 'yt-dlp', 'Instagram Graph API', 'JSON / CSV'],
+    stack: ['Python', 'FFmpeg', 'yt-dlp', 'Remotion', 'OpenCV', 'Instagram Graph API'],
   },
 ];
 
@@ -124,6 +128,15 @@ export const SKILL_GROUPS: SkillGroup[] = [
       { name: 'Docker & Git Workflows', level: 82 },
     ],
   },
+  {
+    category: 'Motion, Media & AI',
+    items: [
+      { name: 'Remotion & SVG Motion', level: 82 },
+      { name: 'FFmpeg & OpenCV QA', level: 84 },
+      { name: 'TTS & Audio DSP (−14 LUFS)', level: 78 },
+      { name: 'AI-Assisted Workflows', level: 88 },
+    ],
+  },
 ];
 
 export const EXPERIENCE_ITEMS: TimelineItem[] = [
@@ -138,23 +151,23 @@ export const EXPERIENCE_ITEMS: TimelineItem[] = [
   },
   {
     period: '2025 — 2026',
-    role: 'Collaborative Systems Builder',
-    org: 'NEXORA & Independent Projects',
+    role: 'Independent Builder',
+    org: 'NEXORA & Personal Projects',
     location: 'Remote / GitHub',
     summary:
-      'Contributed to full-stack engineering across Python/FastAPI security systems, database schemas, and interactive React web applications hosted on GitHub.',
+      'Used AI workflows to build apps, websites, and motion reels hosted on GitHub.',
     isPlaceholder: false,
   },
 ];
 
 export const EDUCATION_ITEMS: TimelineItem[] = [
   {
-    period: 'Add years (e.g. 2023 — 2027)',
-    role: 'Add your degree / qualification',
-    org: 'Add your school / university',
-    location: 'Add city',
+    period: '4th Year (Final Year)',
+    role: 'Bachelor of Engineering (B.E.)',
+    org: 'Sinhgad Institutes',
+    location: 'Pune, Maharashtra, India',
     summary:
-      'Include your major, CGPA/percentage, relevant coursework, or notable achievements here.',
-    isPlaceholder: true,
+      'Currently in the fourth and final year of engineering, building full-stack software, AI security tooling, and programmatic video workflows alongside coursework.',
+    isPlaceholder: false,
   },
 ];

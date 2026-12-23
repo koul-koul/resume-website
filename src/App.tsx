@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MotionConfig, motion, useScroll, useSpring } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -6,12 +6,16 @@ import {
   Code2,
   Download,
   ExternalLink,
+  Film,
   Github,
   GraduationCap,
   Lock,
   Mail,
   MapPin,
+  Moon,
+  Play,
   Sparkles,
+  Sun,
   User,
 } from 'lucide-react';
 import {
@@ -35,6 +39,17 @@ const NAV_ITEMS = [
 
 export default function App() {
   const [activeNav, setActiveNav] = useState<string>('about');
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const saved = window.localStorage.getItem('resume-theme');
+      return saved === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+  const reelSectionRef = useRef<HTMLElement | null>(null);
+  const reelVideoRef = useRef<HTMLVideoElement | null>(null);
+  const cursorGlowRef = useRef<HTMLDivElement | null>(null);
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -42,163 +57,288 @@ export default function App() {
     restDelta: 0.001,
   });
 
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      window.localStorage.setItem('resume-theme', theme);
+    } catch {
+      /* ignore storage errors */
+    }
+  }, [theme]);
+
+  // Subtle, smooth cursor-following ambient tint (desktop pointers only)
+  useEffect(() => {
+    const el = cursorGlowRef.current;
+    if (!el) return;
+    if (window.matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches) return;
+
+    let targetX = window.innerWidth * 0.5;
+    let targetY = window.innerHeight * 0.35;
+    let curX = targetX;
+    let curY = targetY;
+    let rafId = 0;
+
+    const onMove = (e: PointerEvent) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+    };
+
+    const tick = () => {
+      curX += (targetX - curX) * 0.11;
+      curY += (targetY - curY) * 0.11;
+      el.style.setProperty('--cx', `${curX.toFixed(1)}px`);
+      el.style.setProperty('--cy', `${curY.toFixed(1)}px`);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  const handleWatchReel = () => {
+    setActiveNav('projects');
+    reelSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const v = reelVideoRef.current;
+    if (v) {
+      v.play().catch(() => {
+        /* autoplay with sound may require a direct click on the player */
+      });
+    }
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="resume-shell">
         {/* Scroll progress bar */}
         <motion.div className="scroll-progress" style={{ scaleX: smoothProgress }} />
 
-        {/* Ambient aurora orbs */}
+        {/* Soft light atmospheric background + subtle cursor glow */}
         <div className="ambient-bg" aria-hidden="true">
+          <div ref={cursorGlowRef} className="cursor-glow" />
           <div className="aurora aurora--cyan" />
           <div className="aurora aurora--violet" />
           <div className="aurora aurora--emerald" />
           <div className="ambient-grid" />
         </div>
 
-        {/* Floating glass navigation */}
-        <nav className="floating-nav" aria-label="Resume sections">
-          <a
-            href="#top"
-            className="floating-nav__brand"
-            onClick={() => setActiveNav('about')}
-          >
-            <span className="brand-dot" />
-            TK
-          </a>
-          <div className="floating-nav__links">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={() => setActiveNav(item.id)}
-                className={`floating-nav__link ${
-                  activeNav === item.id ? 'floating-nav__link--active' : ''
-                }`}
+        {/* Top shelf: floating nav + separate sliding theme toggle to its right */}
+        <div className="top-shelf">
+          <nav className="floating-nav" aria-label="Resume sections">
+            <a
+              href="#top"
+              className="floating-nav__brand"
+              onClick={() => setActiveNav('about')}
+            >
+              <span className="brand-dot" />
+              TK
+            </a>
+            <div className="floating-nav__links">
+              {NAV_ITEMS.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={() => setActiveNav(item.id)}
+                  className={`floating-nav__link ${
+                    activeNav === item.id ? 'floating-nav__link--active' : ''
+                  }`}
+                >
+                  {activeNav === item.id && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      className="floating-nav__pill"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  <span>{item.label}</span>
+                </a>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="floating-nav__pdf"
+              onClick={() => window.print()}
+              title="Print or save as PDF"
+            >
+              <Download size={14} />
+              <span>PDF</span>
+            </button>
+          </nav>
+
+          {/* Separate sliding light/dark switch with tiny animated doodle note underneath */}
+          <div className="theme-toggle-wrap">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={theme === 'dark'}
+              className={`theme-toggle ${theme === 'dark' ? 'theme-toggle--dark' : ''}`}
+              onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+              aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+              title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            >
+              <span className="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">
+                <Sun size={14} strokeWidth={2.2} />
+              </span>
+              <span className="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">
+                <Moon size={14} strokeWidth={2.2} />
+              </span>
+              <span className="theme-toggle__thumb" aria-hidden="true" />
+            </button>
+            <div className="theme-doodle" aria-hidden="true">
+              <svg
+                className="theme-doodle__arrow"
+                width="32"
+                height="26"
+                viewBox="0 0 32 26"
+                fill="none"
               >
-                {activeNav === item.id && (
-                  <motion.span
-                    layoutId="nav-pill"
-                    className="floating-nav__pill"
-                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                  />
-                )}
-                <span>{item.label}</span>
-              </a>
-            ))}
+                <path
+                  className="theme-doodle__stroke"
+                  d="M5 23C16 21 23 15 24 4"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+                <path
+                  className="theme-doodle__head"
+                  d="M19 8.5L24.2 3.2L28.5 9.2"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="theme-doodle__label">you can switch themes</span>
+            </div>
           </div>
-          <button
-            type="button"
-            className="floating-nav__pdf"
-            onClick={() => window.print()}
-            title="Print or save as PDF"
-          >
-            <Download size={14} />
-            <span>PDF</span>
-          </button>
-        </nav>
+        </div>
 
         <main id="top" className="resume-main">
           {/* HERO */}
           <section id="about" className="hero">
-            <motion.div
-              className="hero-badge"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45 }}
-            >
-              <Sparkles size={14} />
-              <span>{RESUME_PROFILE.availability}</span>
-            </motion.div>
+            <div className={`hero-grid ${RESUME_PROFILE.photoUrl ? 'hero-grid--with-photo' : ''}`}>
+              <div className="hero-content">
+                <motion.div
+                  className="hero-badge"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45 }}
+                >
+                  <Sparkles size={14} />
+                  <span>{RESUME_PROFILE.availability}</span>
+                </motion.div>
 
-            <motion.h1
-              className="hero-name"
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {RESUME_PROFILE.fullName}
-            </motion.h1>
+                <motion.h1
+                  className="hero-name"
+                  initial={{ opacity: 0, y: 22 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {RESUME_PROFILE.fullName}
+                </motion.h1>
 
-            <motion.p
-              className="hero-headline"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {RESUME_PROFILE.headline}
-            </motion.p>
+                <motion.p
+                  className="hero-headline"
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {RESUME_PROFILE.headline}
+                </motion.p>
 
-            <motion.p
-              className="hero-sub"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.24 }}
-            >
-              {RESUME_PROFILE.subheadline}
-            </motion.p>
+                <motion.p
+                  className="hero-sub"
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.24 }}
+                >
+                  {RESUME_PROFILE.subheadline}
+                </motion.p>
 
-            {/* Quick Resume Snapshot */}
-            <motion.div
-              className="profile-meta-strip"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.32 }}
-            >
-              <span className="meta-chip meta-chip--placeholder">
-                <User size={14} />
-                Age: <strong>{RESUME_PROFILE.age}</strong>
-              </span>
-              <span className="meta-chip meta-chip--placeholder">
-                <MapPin size={14} />
-                <strong>{RESUME_PROFILE.location}</strong>
-              </span>
-              <a
-                href={RESUME_PROFILE.githubUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="meta-chip meta-chip--link"
-              >
-                <Github size={14} />
-                <span>@{RESUME_PROFILE.handle}</span>
-              </a>
-              <a
-                href={`mailto:${RESUME_PROFILE.email}`}
-                className="meta-chip meta-chip--link"
-              >
-                <Mail size={14} />
-                <span>{RESUME_PROFILE.email}</span>
-              </a>
-            </motion.div>
+                {/* Quick Resume Snapshot */}
+                <motion.div
+                  className="profile-meta-strip"
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.32 }}
+                >
+                  <span className="meta-chip">
+                    <User size={14} />
+                    Age: <strong>{RESUME_PROFILE.age}</strong>
+                  </span>
+                  <span className="meta-chip">
+                    <MapPin size={14} />
+                    <strong>{RESUME_PROFILE.location}</strong>
+                  </span>
+                  <a
+                    href={RESUME_PROFILE.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="meta-chip meta-chip--link"
+                  >
+                    <Github size={14} />
+                    <span>@{RESUME_PROFILE.handle}</span>
+                  </a>
+                  <a
+                    href={`mailto:${RESUME_PROFILE.email}`}
+                    className="meta-chip meta-chip--link"
+                  >
+                    <Mail size={14} />
+                    <span>{RESUME_PROFILE.email}</span>
+                  </a>
+                </motion.div>
 
-            <motion.div
-              className="hero-actions"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-            >
-              <a href="#projects" className="btn btn--primary">
-                Explore Featured Work
-                <ArrowUpRight size={16} />
-              </a>
-              <a
-                href={RESUME_PROFILE.githubUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn--secondary"
-              >
-                <Github size={16} />
-                View GitHub
-              </a>
-              <button
-                type="button"
-                className="btn btn--ghost"
-                onClick={() => window.print()}
-              >
-                <Download size={16} />
-                Download Resume PDF
-              </button>
-            </motion.div>
+                <motion.div
+                  className="hero-actions"
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.4 }}
+                >
+                  <a href="#projects" className="btn btn--primary">
+                    Explore Featured Work
+                    <ArrowUpRight size={16} />
+                  </a>
+                  <a
+                    href={RESUME_PROFILE.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn--github"
+                  >
+                    <Github size={16} />
+                    <span>GitHub · @{RESUME_PROFILE.handle}</span>
+                    <ArrowUpRight size={15} />
+                  </a>
+                  <button
+                    type="button"
+                    className="btn btn--ghost"
+                    onClick={() => window.print()}
+                  >
+                    <Download size={16} />
+                    Download Resume PDF
+                  </button>
+                </motion.div>
+              </div>
+
+              {RESUME_PROFILE.photoUrl && (
+                <motion.div
+                  className="hero-portrait"
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.75, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                  aria-hidden="true"
+                >
+                  <div className="hero-portrait__glow" />
+                  <img
+                    src={RESUME_PROFILE.photoUrl}
+                    alt={`${RESUME_PROFILE.fullName} portrait`}
+                    className="hero-portrait__img"
+                  />
+                </motion.div>
+              )}
+            </div>
 
             <motion.div
               className="about-card"
@@ -303,6 +443,21 @@ export default function App() {
                           Live Demo
                         </a>
                       )}
+                      {project.videoUrl && (
+                        <button
+                          type="button"
+                          onClick={handleWatchReel}
+                          className="proj-btn proj-btn--live"
+                          style={{
+                            borderColor: `${project.accent}66`,
+                            color: project.accent,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <Play size={14} />
+                          Watch Promo Reel
+                        </button>
+                      )}
                     </div>
 
                     {project.visibility === 'PRIVATE' && (
@@ -315,6 +470,81 @@ export default function App() {
                 </motion.div>
               ))}
             </div>
+          </section>
+
+          {/* MOTION REEL SHOWCASE */}
+          <section ref={reelSectionRef} id="motion-reel" className="section">
+            <motion.div
+              className="reel-showcase"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="reel-showcase__copy">
+                <span className="reel-eyebrow-pill">
+                  <Film size={14} />
+                  Programmatic Motion Reel
+                </span>
+                <h2>I Make Product &amp; Promo Videos Like This</h2>
+                <p>
+                  Clean, scroll-stopping motion reels built for Instagram Reels, Shorts,
+                  and product launches—custom animated from scratch instead of using
+                  templates.
+                </p>
+                <p className="reel-showcase__sub">
+                  Smooth transitions, animated UI mockups, synced voiceover, and crisp
+                  sound effects, all timed to the beat. Shown here with a sample ad made
+                  for my <strong>Stream Clipper</strong> app.
+                </p>
+                <div className="reel-showcase__specs">
+                  <span className="stack-pill">9:16 Reels &amp; Shorts</span>
+                  <span className="stack-pill">Product Launch Ads</span>
+                  <span className="stack-pill">Custom UI Animation</span>
+                  <span className="stack-pill">Voiceover &amp; SFX</span>
+                  <span className="stack-pill">Built with Remotion</span>
+                </div>
+                <div className="reel-showcase__actions">
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={() => {
+                      const v = reelVideoRef.current;
+                      if (!v) return;
+                      v.muted = false;
+                      v.play().catch(() => {});
+                    }}
+                  >
+                    <Play size={16} />
+                    Watch with Sound
+                  </button>
+                  <a
+                    href="https://github.com/koul-koul/stream-clipper"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn--ghost"
+                  >
+                    <Github size={16} />
+                    View Sample App
+                  </a>
+                </div>
+              </div>
+
+              <div className="reel-showcase__player">
+                <div className="reel-phone-glow" aria-hidden="true" />
+                <div className="reel-phone">
+                  <video
+                    ref={reelVideoRef}
+                    src="./videos/stream-clipper-reel.mp4"
+                    poster="./videos/stream-clipper-poster.png"
+                    controls
+                    playsInline
+                    preload="metadata"
+                    aria-label="Stream Clipper 9:16 programmatic promo Reel"
+                  />
+                </div>
+              </div>
+            </motion.div>
           </section>
 
           {/* SKILLS */}
@@ -342,25 +572,14 @@ export default function App() {
                   transition={{ duration: 0.5, delay: gIdx * 0.1 }}
                 >
                   <h3 className="panel-title">{group.category}</h3>
-                  <div className="skill-list">
+                  <ul className="skill-tags">
                     {group.items.map((skill) => (
-                      <div key={skill.name} className="skill-row">
-                        <div className="skill-row__head">
-                          <span>{skill.name}</span>
-                          <span className="skill-row__pct">{skill.level}%</span>
-                        </div>
-                        <div className="skill-track">
-                          <motion.div
-                            className="skill-fill"
-                            initial={{ width: '0%' }}
-                            whileInView={{ width: `${skill.level}%` }}
-                            viewport={{ once: true, amount: 0.4 }}
-                            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                          />
-                        </div>
-                      </div>
+                      <li key={skill.name} className="skill-tag-item">
+                        <span>{skill.name}</span>
+                        <span className="skill-tag-dot" aria-hidden="true" />
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </motion.div>
               ))}
             </div>
@@ -463,8 +682,8 @@ export default function App() {
               <span className="eyebrow">Get In Touch</span>
               <h2>Let&apos;s Build Something Great</h2>
               <p>
-                Ready to add your real age, education, experience, and links whenever you share
-                them—everything lives cleanly inside <code>src/data/resume.ts</code>.
+                Built cleanly with React, TypeScript &amp; Framer Motion—feel free to reach out
+                for collaborations, internships, or custom motion reel projects.
               </p>
               <div className="contact-cta-group">
                 <a href={`mailto:${RESUME_PROFILE.email}`} className="btn btn--primary">
@@ -486,18 +705,20 @@ export default function App() {
         </main>
 
         <footer className="resume-footer">
-          <span>© 2026 {RESUME_PROFILE.fullName}</span>
-          <span>
-            Built with React, TypeScript &amp; Framer Motion ·{' '}
-            <a
-              href="https://github.com/koul-koul/resume-website"
-              target="_blank"
-              rel="noreferrer"
-              style={{ color: 'var(--cyan)', textDecoration: 'underline' }}
-            >
-              View Resume Source Code
-            </a>
-          </span>
+          <div className="resume-footer__meta">
+            <span>© 2026 {RESUME_PROFILE.fullName}</span>
+            <span>Built with React, TypeScript &amp; Framer Motion</span>
+          </div>
+          <a
+            href="https://github.com/koul-koul/resume-website"
+            target="_blank"
+            rel="noreferrer"
+            className="footer-source-btn"
+          >
+            <Github size={16} />
+            <span>View Resume Source Code</span>
+            <ArrowUpRight size={15} />
+          </a>
         </footer>
       </div>
     </MotionConfig>
