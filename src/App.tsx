@@ -27,6 +27,7 @@ import {
   SKILL_GROUPS,
 } from './data/resume';
 import { SpotlightCard } from './components/SpotlightCard';
+import { GiftUnwrap } from './components/GiftUnwrap';
 import './App.css';
 
 const NAV_ITEMS = [
@@ -61,6 +62,7 @@ const TREE_DOODLES = [
 export default function App() {
   const [activeNav, setActiveNav] = useState<string>('about');
   const [showThemeHint, setShowThemeHint] = useState<boolean>(true);
+  const [unwrapping, setUnwrapping] = useState<boolean>(false);
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
       const saved = window.localStorage.getItem('resume-theme');
@@ -88,6 +90,16 @@ export default function App() {
       /* ignore storage errors */
     }
   }, [theme]);
+
+  const handleSelectTheme = (next: ThemeMode) => {
+    if (next === 'christmas' && theme !== 'christmas') {
+      setUnwrapping(true);
+      window.setTimeout(() => setTheme('christmas'), 140);
+      return;
+    }
+    setUnwrapping(false);
+    setTheme(next);
+  };
 
   // Hide the "you can switch themes" doodle once the user scrolls past #about
   useEffect(() => {
@@ -147,6 +159,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <GiftUnwrap active={unwrapping} onComplete={() => setUnwrapping(false)} />
       <div className="resume-shell">
         {/* Scroll progress bar */}
         <motion.div className="scroll-progress" style={{ scaleX: smoothProgress }} />
@@ -288,7 +301,7 @@ export default function App() {
                 aria-label="Light mode"
                 title="Light mode"
                 className={`theme-toggle__btn theme-toggle__btn--sun ${theme === 'light' ? 'is-active' : ''}`}
-                onClick={() => setTheme('light')}
+                onClick={() => handleSelectTheme('light')}
               >
                 <Sun size={14} strokeWidth={2.2} />
               </button>
@@ -299,7 +312,7 @@ export default function App() {
                 aria-label="Dark mode"
                 title="Dark mode"
                 className={`theme-toggle__btn theme-toggle__btn--moon ${theme === 'dark' ? 'is-active' : ''}`}
-                onClick={() => setTheme('dark')}
+                onClick={() => handleSelectTheme('dark')}
               >
                 <Moon size={14} strokeWidth={2.2} />
               </button>
@@ -310,7 +323,7 @@ export default function App() {
                 aria-label="Christmas theme"
                 title="Christmas theme"
                 className={`theme-toggle__btn theme-toggle__btn--xmas ${theme === 'christmas' ? 'is-active' : ''}`}
-                onClick={() => setTheme('christmas')}
+                onClick={() => handleSelectTheme('christmas')}
               >
                 <Snowflake size={14} strokeWidth={2.2} />
               </button>
